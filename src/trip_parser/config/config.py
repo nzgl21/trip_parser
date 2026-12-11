@@ -2,6 +2,14 @@ from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+class DataBaseSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file='.env',
+        env_prefix="DB_",
+        extra="ignore",
+    )    
+    url: str = Field(description="Database url")    
+
 class LLMSettings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file='.env',
@@ -24,6 +32,8 @@ class Settings(BaseSettings):
     
     
     llm: LLMSettings = Field(default_factory=LLMSettings)
+    
+    db: DataBaseSettings = Field(default_factory=DataBaseSettings)
 
 
 settings = Settings()
