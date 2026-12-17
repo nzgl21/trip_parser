@@ -1,6 +1,7 @@
 from enum import StrEnum
 
-class Platform(StrEnum):
+
+class Provider(StrEnum):
     TELEGRAM = "telegram"
     VK = "vk"
     MAX = "max"
@@ -9,4 +10,4 @@ class Platform(StrEnum):
 
 
 class TripStatus(StrEnum):
-    ACTIVE = 'active'
+    ACTIVE = "active"

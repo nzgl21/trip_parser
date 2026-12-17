@@ -1,4 +1,8 @@
+#
+# Мидлвари для Телеграм бота
+#
 from .database import DatabaseMiddleware
 from .user import UserMiddleware
+from .admin import AdminMiddleware
 
-__all__ = ["DatabaseMiddleware", "UserMiddleware"]
+__all__ = ["DatabaseMiddleware", "UserMiddleware", "AdminMiddleware"]

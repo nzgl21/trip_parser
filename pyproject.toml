@@ -8,13 +8,16 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "aiogram>=3.34.0",
     "aiosqlite>=0.22.1",
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
     "datetime>=6.0",
     "fastapi[standard,standart]>=0.167.0",
     "openai>=3.66.0",
+    "redis>=8.2.1",
     "sqlalchemy[asyncio]>=2.1.10",
+    "telethon>=1.46.0",
 ]
 
 [project.scripts]

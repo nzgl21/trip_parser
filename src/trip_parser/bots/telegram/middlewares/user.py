@@ -6,7 +6,7 @@ from aiogram.types import TelegramObject
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from trip_parser.core.enums import Provider
-from trip_parser.services.user_identity import get_or_create_user
+from trip_parser.services.user_services.user_identity import get_or_create_user
 
 
 class UserMiddleware(BaseMiddleware):
@@ -38,7 +38,7 @@ class UserMiddleware(BaseMiddleware):
             provider_user_id=str(telegram_user.id),
             username=telegram_user.username,
         )
-        
+
         await session.commit()
 
         data["user"] = user

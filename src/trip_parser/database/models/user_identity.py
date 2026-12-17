@@ -1,9 +1,9 @@
 from datetime import datetime
 
 from sqlalchemy import (
-    String,
     DateTime,
     ForeignKey,
+    String,
     UniqueConstraint,
     func,
 )
@@ -51,6 +51,6 @@ class UserIdentity(Base):
         server_default=func.now(),
     )
 
-    user: Mapped["User"] = relationship(
+    user: Mapped[User] = relationship(
         back_populates="identities",
     )
