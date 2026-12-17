@@ -14,10 +14,16 @@ dependencies = [
     "asyncpg>=0.32.0",
     "datetime>=6.0",
     "fastapi[standard,standart]>=0.167.0",
+    "langchain-community>=0.4.2",
+    "langchain-core>=1.9.5",
+    "langchain-openai>=1.8.10",
+    "langchain-redis>=0.3.1",
     "openai>=3.66.0",
     "redis>=8.2.1",
     "sqlalchemy[asyncio]>=2.1.10",
     "telethon>=1.46.0",
+    "tiktoken>=0.14.0",
+    "vkbottle>=4.11.0",
 ]
 
 [project.scripts]

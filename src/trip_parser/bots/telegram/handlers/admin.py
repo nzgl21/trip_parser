@@ -3,7 +3,7 @@ from aiogram.types import Message
 from aiogram.filters import Command
 
 from trip_parser.database.models import User
-from trip_parser.llm import parse_search
+
 
 admin_router = Router(name="Admin Router")
 

@@ -15,7 +15,9 @@ from trip_parser.services.tracked_groups.tracked_groups import (
     get_tracked_groups,
 )
 from trip_parser.infrastructure.telegram_publisher import TelegramPublisher
+from trip_parser.llm.agent import PoPutiAgent
 from trip_parser.bots.telegram.bot import bot
+from langchain_openai import ChatOpenAI
 
 
 logging.basicConfig(
@@ -34,9 +36,13 @@ redis_cache = RedisCacheBackend(
 )
 tg_publisher = TelegramPublisher(bot=bot, chat_id=settings.telegram.chat_id)
 
+llm = ChatOpenAI(api_key=settings.llm.api_key.get_secret_value(), model=settings.llm.model)
+agent = PoPutiAgent(llm=llm)
+
 message_service = MessageService(
     cache_redis=redis_cache,
-    tg_publisher=tg_publisher
+    tg_publisher=tg_publisher,
+    agent=agent
     )
 
 

@@ -5,7 +5,7 @@ import hashlib
 import re
 
 from trip_parser.core.enums import Provider
-from trip_parser.llm.agent import parse_trip
+from trip_parser.llm.agent import PoPutiAgent
 from trip_parser.schemas.raw_trip import RawTripInfo
 from trip_parser.services.trip_procces.create import create_trips
 from trip_parser.database.session import async_session_factory
@@ -27,7 +27,15 @@ log = logging.getLogger(__name__)
 class MessageService:
     """Общая обработка входящих сообщений из любого источника."""
 
-    def __init__(self, cache_redis: RedisCacheBackend, tg_publisher: TelegramPublisher):
+    def __init__(self, cache_redis: RedisCacheBackend, tg_publisher: TelegramPublisher, agent: PoPutiAgent):
+        """Обработчик сообщений с поездками
+
+        Args:
+            cache_redis (RedisCacheBackend): Redis кэш для сокращения обращения к LLM, если поездка с таким же текстом была обработана
+            tg_publisher (TelegramPublisher): Объект для публикаций поездок в телеграмм группе
+            agent (PoPutiAgent): Агент для парсинга поездок
+        """
+        self.agent = agent
         self.redis = cache_redis
         self.tg_publisher = tg_publisher
         self.redis_ttl = (60 * 60) * 24
@@ -87,7 +95,7 @@ class MessageService:
             log.exception("Ошибка в MessageService")
 
     async def _process(self, text: str):
-        return await parse_trip(text)
+        return await self.agent.parse_trip(text)
 
     @staticmethod
     def _generate_text_hash(text: str) -> str:

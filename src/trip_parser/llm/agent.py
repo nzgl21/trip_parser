@@ -1,41 +1,58 @@
-from openai import AsyncOpenAI
-from openai.types.chat import ChatCompletion
 
-from trip_parser.config import settings
-from trip_parser.schemas import ParseResult, SearchResult
+from langchain_openai import ChatOpenAI
+from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+
+from trip_parser.schemas.structured_output import (
+    ParseResult,
+    TripsMessage,
+)
+from trip_parser.schemas import TripSearchQuery
 
 from .system import SYSTEM_PROMPT
-
-llm = AsyncOpenAI(
-    api_key=settings.llm.api_key.get_secret_value(),
-)
-
-from trip_parser.schemas.structured_output import ParseResult, TripsMessage
+from .memory.manager import MemoryManager
 
 
-async def parse_trip(trip_message: str) -> TripsMessage | None:
-    completion = await llm.chat.completions.parse(
-        model=settings.llm.model,
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": trip_message},
-        ],
-        response_format=ParseResult,  # ← сразу целевая модель
-    )
-    parsed = completion.choices[0].message.parsed.result
-    return parsed
+class PoPutiAgent:
+    def __init__(
+        self,
+        llm: ChatOpenAI,
+        memory: MemoryManager = None,
+    ):
+        self.llm = llm
+        self.memory = memory
 
+        self.trip_parser = llm.with_structured_output(ParseResult)
+        self.search_parser = llm.with_structured_output(TripSearchQuery)
 
-async def parse_search(search: str) -> ChatCompletion:
-    # TODO настроиь параметры генерации.
-    # МБ реализовать как инструмент,
-    # чтобы был контект у модели.
-    parsed_trip = await llm.chat.completions.parse(
-        model=settings.llm.model,
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": search},
-        ],
-        response_format=SearchResult,
-    )
-    return parsed_trip.choices[0].message.parsed
+    async def parse_trip(self, trip_message: str) -> ParseResult:
+        messages = [
+            SystemMessage(content=SYSTEM_PROMPT),
+            HumanMessage(content=trip_message),
+        ]
+
+        return (await self.trip_parser.ainvoke(messages)).result
+
+    async def parse_search(
+        self,
+        search: str,
+        conversation_id: str,
+    ) -> TripSearchQuery:
+        history = self.memory.get_history(conversation_id)
+        messages = await history.aget_messages()
+
+        context = [
+            SystemMessage(content=SYSTEM_PROMPT),
+            *messages,
+            HumanMessage(content=search),
+        ]
+
+        context = self.memory.trim(context)
+
+        result = await self.search_parser.ainvoke(context)
+
+        await history.aadd_messages([
+            HumanMessage(content=search),
+            AIMessage(content=result.model_dump_json()),
+        ])
+
+        return result

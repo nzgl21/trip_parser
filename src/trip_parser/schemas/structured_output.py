@@ -44,3 +44,7 @@ class SearchResult(BaseModel):
     departure_time: time | None = Field(
         description="Departire time, if pointed", default=None
     )
+
+class TripSearchQuery(BaseModel):
+    result: SearchResult | None = Field(description="Результат парсинга, если данных достаточно")
+    answer: str | None = Field(description="Ответ пользователю, каких данных недостаточно, что еще добавить пассажиру")
